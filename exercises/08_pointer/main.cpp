@@ -4,6 +4,14 @@
 bool is_fibonacci(int *ptr, int len, int stride) {
     ASSERT(len >= 3, "`len` should be at least 3");
     // TODO: 编写代码判断从 ptr 开始，每 stride 个元素取 1 个元素，组成长度为 n 的数列是否满足
+    for (int i = 2; i < len; i++) {
+        int curr = ptr[i * stride];
+        int prev1 = ptr[(i - 1) * stride];
+        int prev2 = ptr[(i - 2) * stride];
+        if (curr != prev1 + prev2) {
+            return false;
+        }
+    }
     // arr[i + 2] = arr[i] + arr[i + 1]
     return true;
 }

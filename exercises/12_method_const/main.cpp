@@ -5,7 +5,10 @@
 struct Fibonacci {
     int numbers[11];
     // TODO: 修改方法签名和实现，使测试通过
-    int get(int i) {
+    // const放在函数后面（成员函数特有），这叫做常成员函数
+    // 它承诺“我不会修改这个对象内部的任何成员变量”
+    constexpr int get(int i) const {
+        return numbers[i];
     }
 };
 

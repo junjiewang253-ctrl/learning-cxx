@@ -3,15 +3,20 @@
 
 // READ: `std::map` <https://zh.cppreference.com/w/cpp/container/map>
 // READ: `std::unordered_map` <https://zh.cppreference.com/w/cpp/container/unordered_map>
-
+// std::map是一个关联容器，存储的是键值对
 template<class k, class v>
 bool key_exists(std::map<k, v> const &map, k const &key) {
     // TODO: 实现函数
+    // map.find(key)返回一个迭代器
+    // 如果迭代器不等于map.end()，说明找到了
+    return map.find(key) != map.end();
 }
 
 template<class k, class v>
 void set(std::map<k, v> &map, k key, v value) {
     // TODO: 实现函数
+    // map的下标运算符[]行为；如果key不存在则插入，如果存在则覆盖value
+    map[key] = value;
 }
 
 // ---- 不要修改以下代码 ----

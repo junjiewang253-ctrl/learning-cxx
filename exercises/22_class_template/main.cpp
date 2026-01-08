@@ -10,6 +10,10 @@ struct Tensor4D {
     Tensor4D(unsigned int const shape_[4], T const *data_) {
         unsigned int size = 1;
         // TODO: 填入正确的 shape 并计算 size
+        for (int i = 0; i < 4; ++i) {
+            shape[i] = shape_[i];
+            size *= shape[i];
+        }
         data = new T[size];
         std::memcpy(data, data_, size * sizeof(T));
     }
@@ -27,7 +31,61 @@ struct Tensor4D {
     // 例如，`this` 形状为 `[1, 2, 3, 4]`，`others` 形状为 `[1, 2, 1, 4]`，
     // 则 `this` 与 `others` 相加时，3 个形状为 `[1, 2, 1, 4]` 的子张量各自与 `others` 对应项相加。
     Tensor4D &operator+=(Tensor4D const &others) {
-        // TODO: 实现单向广播的加法
+        // 1. 检查形状是否兼容
+        for (int i = 0; i < 4; ++i) {
+            if (others.shape[i] != shape[i] && others.shape[i] != 1) {
+                // 维度不匹配且不是广播情况，直接返回
+                return *this;
+            }
+        }
+
+        // 2. 计算 this 的步长 (stride_this)
+        // 这里的步长是指：在平坦的一维 data 数组中，某个维度增加 1，索引需要跳过多少个元素
+        unsigned int stride_this[4];
+        stride_this[3] = 1;
+        stride_this[2] = shape[3];
+        stride_this[1] = shape[2] * shape[3];
+        stride_this[0] = shape[1] * shape[2] * shape[3];
+
+        // 3. 计算 others 的步长 (stride_others) - 关键点：处理广播
+        unsigned int stride_others[4];
+        // 基础步长计算
+        unsigned int s3 = 1;
+        unsigned int s2 = others.shape[3];
+        unsigned int s1 = others.shape[2] * others.shape[3];
+        unsigned int s0 = others.shape[1] * others.shape[2] * others.shape[3];
+
+        // 如果维度为 1，说明该维度数据只有一个，无论循环变量怎么变，索引都不变（步长为 0）
+        stride_others[3] = (others.shape[3] == 1) ? 0 : s3;
+        stride_others[2] = (others.shape[2] == 1) ? 0 : s2;
+        stride_others[1] = (others.shape[1] == 1) ? 0 : s1;
+        stride_others[0] = (others.shape[0] == 1) ? 0 : s0;
+
+        // 4. 使用四重循环遍历 this 的所有元素，并找到 others 对应的元素相加
+        // 这里的循环上限必须是 this->shape，因为我们是把 others 加到 this 上
+        for (unsigned int n = 0; n < shape[0]; ++n) {
+            for (unsigned int c = 0; c < shape[1]; ++c) {
+                for (unsigned int h = 0; h < shape[2]; ++h) {
+                    for (unsigned int w = 0; w < shape[3]; ++w) {
+
+                        // 计算 this 的线性索引
+                        unsigned int idx_this = n * stride_this[0] +
+                                                c * stride_this[1] +
+                                                h * stride_this[2] +
+                                                w * stride_this[3];
+
+                        // 计算 others 的线性索引 (利用步长为 0 实现广播)
+                        unsigned int idx_others = n * stride_others[0] +
+                                                  c * stride_others[1] +
+                                                  h * stride_others[2] +
+                                                  w * stride_others[3];
+
+                        data[idx_this] += others.data[idx_others];
+                    }
+                }
+            }
+        }
+
         return *this;
     }
 };
